@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "actuarial-loss-reserving-engine"
+version = "1.0.0"
+description = "Production-grade P&C actuarial loss reserving, Mack Chain-Ladder uncertainty, Bornhuetter-Ferguson, Cape Cod, and ODP Bootstrap Solvency II capital modeling."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Kai Teng", email = "632125398@qq.com"}]
+requires-python = ">=3.10"
+keywords = ["actuarial", "insurance", "reserving", "chain-ladder", "mack", "bornhuetter-ferguson", "solvency-ii", "monte-carlo"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Office/Business :: Financial",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+[project.scripts]
+reserving-engine = "reserving_engine.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

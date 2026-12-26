@@ -75,3 +75,22 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 - Mack, T. (1993). *Distribution-free calculation of the standard error of chain ladder reserve estimates*. ASTIN Bulletin, 23(2), 213–225.
 - Bornhuetter, R. L., & Ferguson, R. E. (1972). *The actuary and IBNR*. Proceedings of the Casualty Actuarial Society, 59, 181–195.
 - England, P. D., & Verrall, R. J. (2002). *Stochastic claims reserving in general insurance*. British Actuarial Journal, 8(3), 443–518.
+
+
+---
+
+## Beginner-Friendly Step-by-Step Guide (EN + 中文详解)
+
+> **New to Actuarial Loss Reserving? Start here! / 精算准备金零基础入门指南**
+
+1. **Step 1 — Understand the Loss Triangle (理解赔付进展三角形)**  
+   In P&C insurance, accidents happen in an **Origin Year** (rows), but claims are paid gradually over several **Development Years** (columns). The missing lower-right corner is what we must predict (**IBNR — Incurred But Not Reported / 已发生未报告赔款准备金**).
+2. **Step 2 — Pick Your Estimator (选择估计方法)**  
+   - **Chain-Ladder (`ChainLadder`)**: Multiplies latest paid claims by historical age-to-age link ratios $f_k$. Fast and pure data-driven, plus Mack's formula gives you the exact standard error!  
+   - **Bornhuetter-Ferguson (`BornhuetterFerguson`)**: Blends historical development with an *a priori* Expected Loss Ratio (ELR) — much more stable for recent immature accident years.  
+   - **ODP Bootstrap (`ODPBootstrap`)**: Simulates 2,000+ possible future loss outcomes to compute tail risk (**VaR 99.5% & Solvency II SCR**).
+3. **Step 3 — Run & Open the Warm-Toned HTML Report (一键运行并查看暖色调可视化报告)**  
+   ```bash
+   PYTHONPATH=src python3 -m reserving_engine --dataset mack1993 --bootstrap 2000 --report docs/sample_report.html
+   ```
+   Then double-click `docs/sample_report.html` to inspect the full reserve summary table and Bootstrap histogram in your browser.

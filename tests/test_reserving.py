@@ -87,6 +87,18 @@ class TestReservingEngine(unittest.TestCase):
             self.assertIn("Actuarial Loss Reserving Report", html_doc)
             self.assertIn("<svg", html_doc)
 
+    def test_simple_average_chain_ladder_and_uk_motor_identities(self) -> None:
+        tri, premiums = load_uk_motor_triangle()
+        cl_vol = ChainLadder(method="volume").fit(tri)
+        cl_sim = ChainLadder(method="simple").fit(tri)
+
+        self.assertGreater(cl_vol.total_ibnr, 0.0)
+        self.assertGreater(cl_sim.total_ibnr, 0.0)
+        self.assertAlmostEqual(cl_sim.total_ultimate, cl_sim.total_latest + cl_sim.total_ibnr, places=6)
+        self.assertEqual(len(cl_vol.link_ratios), len(cl_sim.link_ratios))
+        self.assertTrue(all(f >= 1.0 for f in cl_vol.link_ratios))
+        self.assertEqual(len(premiums), len(tri.values))
+
 
 if __name__ == "__main__":
     unittest.main()

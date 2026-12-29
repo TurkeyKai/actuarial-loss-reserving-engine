@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from reserving_engine import (
     BornhuetterFerguson,
@@ -12,9 +15,11 @@ from reserving_engine import (
     ChainLadder,
     ODPBootstrap,
     generate_html_report,
+    generate_reserve_adequacy_memo,
     load_mack_genins_triangle,
     load_uk_motor_triangle,
 )
+from reserving_engine.cli import main as cli_main
 
 
 class TestReservingEngine(unittest.TestCase):
@@ -98,6 +103,46 @@ class TestReservingEngine(unittest.TestCase):
         self.assertEqual(len(cl_vol.link_ratios), len(cl_sim.link_ratios))
         self.assertTrue(all(f >= 1.0 for f in cl_vol.link_ratios))
         self.assertEqual(len(premiums), len(tri.values))
+
+    def test_lm_studio_reserve_memo_live_mocked(self) -> None:
+        tri, premiums = load_mack_genins_triangle()
+        cl = ChainLadder().fit(tri)
+        bf = BornhuetterFerguson().fit(tri, premiums, apriori_elr=0.72)
+        fake = {
+            "model": "qwen2.5-14b",
+            "choices": [{"message": {"content": "ASOP 43 Review: Reserves are well-calibrated with BF dampening."}}],
+        }
+
+        class _Resp(io.BytesIO):
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                pass
+
+        with patch("urllib.request.urlopen", return_value=_Resp(json.dumps(fake).encode("utf-8"))):
+            res = generate_reserve_adequacy_memo(tri.name, cl, bf=bf)
+        self.assertEqual(res["mode"], "lm_studio_live")
+        self.assertIn("ASOP 43", res["memo"])
+
+    def test_lm_studio_reserve_memo_offline_fallback(self) -> None:
+        tri, premiums = load_mack_genins_triangle()
+        cl = ChainLadder().fit(tri)
+        bf = BornhuetterFerguson().fit(tri, premiums, apriori_elr=0.72)
+        cc = CapeCod().fit(tri, premiums)
+        bs = ODPBootstrap(n_simulations=150, seed=11).run(tri)
+
+        with patch("urllib.request.urlopen", side_effect=OSError("Connection refused")):
+            res = generate_reserve_adequacy_memo(tri.name, cl, bf=bf, cc=cc, bootstrap=bs)
+        self.assertEqual(res["mode"], "offline_deterministic_fallback")
+        self.assertIn("Mack Chain-Ladder Best Estimate IBNR", res["memo"])
+        self.assertIn("Solvency II", res["memo"])
+
+    def test_medial_link_method_and_cli_execution(self) -> None:
+        tri, _ = load_mack_genins_triangle()
+        cl_med = ChainLadder(method="medial").fit(tri)
+        self.assertGreater(cl_med.total_ibnr, 0.0)
+        rc = cli_main(["--dataset", "uk_motor", "--bootstrap", "100", "--seed", "7"])
+        self.assertEqual(rc, 0)
 
 
 if __name__ == "__main__":

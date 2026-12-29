@@ -94,3 +94,8 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
    PYTHONPATH=src python3 -m reserving_engine --dataset mack1993 --bootstrap 2000 --report docs/sample_report.html
    ```
    Then double-click `docs/sample_report.html` to inspect the full reserve summary table and Bootstrap histogram in your browser.
+4. **Step 4 — Local LM Studio ASOP 43 Reserve Memo (可选：接入本地 LM Studio 生成精算备忘录)**  
+   Start **LM Studio** local server (`http://localhost:1234/v1`) and pass `--lm-studio` (gracefully falls back to deterministic ASOP 43 / Solvency II commentary when offline):
+   ```bash
+   PYTHONPATH=src python3 -m reserving_engine --dataset mack1993 --bootstrap 1000 --lm-studio --lm-studio-url http://localhost:1234/v1 --model local-model
+   ```

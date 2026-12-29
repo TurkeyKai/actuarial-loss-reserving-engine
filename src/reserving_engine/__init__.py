@@ -1,6 +1,7 @@
 """Actuarial Loss Reserving Engine."""
 
 from .bootstrap import BootstrapResult, ODPBootstrap
+from .lm_studio import build_deterministic_reserve_memo, generate_reserve_adequacy_memo
 from .methods import (
     BornhuetterFerguson,
     BornhuetterFergusonResult,
@@ -25,4 +26,6 @@ __all__ = [
     "ODPBootstrap",
     "BootstrapResult",
     "generate_html_report",
+    "build_deterministic_reserve_memo",
+    "generate_reserve_adequacy_memo",
 ]
